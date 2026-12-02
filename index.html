@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ka"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>ქართული ქვიზი</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Noto Sans Georgian',system-ui,sans-serif;font-weight:600;background:#1c1a17;color:#fff;display:flex;justify-content:center}
+#app{width:100%;max-width:480px;min-height:100vh;display:flex;flex-direction:column;padding:12px}
+.o{font-weight:800;text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 4px 0 #000}
+h1{margin:6px 0 0;text-align:center;font-size:30px;color:#ffd21f}
+#rn{text-align:center;font-size:20px;margin:4px 0}
+.stage{perspective:520px;margin:10px 0}
+.map{width:100%;display:block;overflow:visible}
+.lab{font-size:8px;font-weight:800;fill:#fff;stroke:#000;stroke-width:2.2px;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.pin{cursor:pointer}
+.sel{animation:pl 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pl{50%{transform:scale(1.35)}}
+.btn{font:800 20px 'Noto Sans Georgian',system-ui,sans-serif;color:#fff;background:#ffd21f;border:3px solid #000;border-radius:12px;box-shadow:0 6px 0 #b88a00;padding:12px 16px;width:100%;cursor:pointer;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b88a00}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#home .btn{margin-top:auto}
+#play{display:none}
+#manbox{display:flex;justify-content:center;margin-top:4px}
+#bub{position:relative;background:#fff;color:#1b1b1b;border:3px solid #000;border-radius:28px;padding:14px 16px;min-height:96px;font-size:17px;line-height:1.5;margin:0 6px 24px}
+#bub:after{content:"";position:absolute;left:50%;top:-18px;width:14px;height:14px;border:3px solid #000;border-radius:50%;background:#fff}
+#bub:before{content:"";position:absolute;left:calc(50% + 14px);top:-30px;width:8px;height:8px;border:2px solid #000;border-radius:50%;background:#fff}
+#opts{display:grid;gap:10px;margin-top:4px}
+.opt{font:800 17px 'Noto Sans Georgian',system-ui,sans-serif;text-align:left;color:#fff;background:#2f7de1;border:3px solid #000;border-radius:12px;box-shadow:0 5px 0 #17408a;padding:12px 14px;cursor:pointer;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
+.opt.ok{background:#2fc23a;box-shadow:0 5px 0 #17701d}
+.opt.bad{background:#e23b3b;box-shadow:0 5px 0 #861c1c}
+.opt:disabled{cursor:default}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000;color:#fff;padding:8px 16px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.sel{animation:none}}
+#hud{display:flex;justify-content:space-between;font-size:15px;padding:6px 10px;background:#000a;border:3px solid #000;border-radius:12px;margin-bottom:4px}
+.pic{display:flex;justify-content:center;margin:0 0 12px}.pic div{position:relative;width:120px;height:96px;border:4px solid #000;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:56px}
+.pic .ok{background:#2fc23a}.pic .bad{background:#e23b3b}
+.mk{position:absolute;right:-12px;top:-14px;width:34px;height:34px;border:3px solid #000;border-radius:50%;background:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.ok .mk{color:#1a9a24}.bad .mk{color:#d12b2b}
+#bg{position:fixed;inset:0;z-index:0}#bg>*{position:absolute;inset:0;width:100%;height:100%}#app{position:relative;z-index:1}html,body{height:100%;overflow:hidden}
+#app{max-width:none;height:100vh;min-height:0;padding:8px 14px}
+#home{grid-template-columns:32% 1fr;grid-template-rows:auto auto 1fr;gap:6px 14px;height:100%}
+#home h1{font-size:26px;grid-column:1;grid-row:1}#rn{grid-column:1;grid-row:2;font-size:18px}
+.stage{grid-column:2;grid-row:1/4;margin:0;align-self:center}.map{max-height:calc(100vh - 24px)}
+#go{grid-column:1;grid-row:3;align-self:end;margin:0 0 6px!important}
+#play{display:none;grid-template-columns:34% 1fr;grid-template-rows:auto 1fr auto;gap:8px 16px;height:100%}
+#hud{grid-column:1;grid-row:1;margin:0}#manbox{grid-column:1;grid-row:2;align-items:center}#manbox svg{height:34vh;width:auto}
+#pic{grid-column:1;grid-row:3}.pic{margin:0}.pic div{width:84px;height:64px;font-size:36px}
+#bub{grid-column:2;grid-row:1/3;margin:0;align-self:stretch;display:flex;align-items:center;font-size:20px;min-height:0}
+#bub:after{left:-20px;top:42%}#bub:before{left:-34px;top:calc(42% - 14px)}
+#opts{grid-column:2;grid-row:3;grid-template-columns:1fr 1fr}.opt{font-size:15px;padding:9px 12px}
+#mu{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:12px;z-index:5;font-size:20px;background:#000a;border:2px solid #000;border-radius:10px;padding:4px 8px;color:#fff;cursor:pointer}
+#rot{display:none;position:fixed;inset:0;z-index:99;background:#1c1a17;align-items:center;justify-content:center;text-align:center;font-size:22px;padding:24px}
+@media (orientation:portrait){#rot{display:flex}}
+#app{height:100dvh;overflow-y:auto}
+#home{grid-template-rows:auto auto 1fr auto auto}.stage{grid-row:1/6}
+#rs{grid-column:1;grid-row:4;margin:0 0 12px!important}#go{grid-row:5}
+.nxt{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:auto;min-width:200px;z-index:6;font-size:20px;margin:0!important}
+#fs{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:64px;z-index:5;font-size:20px;background:#000a;border:2px solid #000;border-radius:10px;padding:4px 8px;color:#fff;cursor:pointer}
+</style></head><body><div id="rot">📱↻ გადმოატრიალე ტელეფონი ჰორიზონტალურად</div><button id="fs" aria-label="სრული ეკრანი">⛶</button><button id="mu" aria-label="ხმა">🔊</button><div id="bg"></div><div id="app">
+<div id="home"><h1 class="o">ქართული ქვიზი</h1><div id="rn" class="o">🏰 სვანეთი</div>
+<div class="stage"><svg class="map" viewBox="0 0 380 170" role="img" aria-label="საქართველოს რუკა"><defs><clipPath id="ge"><polygon points="5,15 52,13 88,26 135,26 161,34 192,49 213,49 244,49 270,57 301,62 327,88 354,96 343,125 286,120 255,130 224,125 208,135 182,133 182,117 140,114 104,114 86,113 91,106 91,80 86,67 57,36 21,21"/></clipPath></defs><polygon points="5,15 52,13 88,26 135,26 161,34 192,49 213,49 244,49 270,57 301,62 327,88 354,96 343,125 286,120 255,130 224,125 208,135 182,133 182,117 140,114 104,114 86,113 91,106 91,80 86,67 57,36 21,21" fill="none" stroke="#7dff9a" stroke-opacity=".35" stroke-width="9" stroke-linejoin="round"/><g id="regs" clip-path="url(#ge)"></g><polygon points="5,15 52,13 88,26 135,26 161,34 192,49 213,49 244,49 270,57 301,62 327,88 354,96 343,125 286,120 255,130 224,125 208,135 182,133 182,117 140,114 104,114 86,113 91,106 91,80 86,67 57,36 21,21" fill="none" stroke="#9dffb5" stroke-width="2.5" stroke-linejoin="round"/><g id="pins"></g></svg></div>
+<button class="btn" id="rs" style="display:none"></button><button class="btn" id="go">თამაშის დაწყება</button></div>
+<div id="play"><div id="hud" class="o"><span id="hr"></span><span id="hs"></span></div><div id="manbox"></div><div id="bub" aria-live="polite"></div><div id="pic"></div><div id="opts"></div></div>
+</div><div id="toast"></div>
+<script>
+var R=[
+{id:'sv',n:'სვანეთი',l:'სვანეთში',x:121,y:32,hat:'svan',b:'#c9c4b8',f:'აქ კოშკები და მყინვარებია, უშგული კი ერთ-ერთი ყველაზე მაღალმთიანი სოფელია.'},
+{id:'ka',n:'კახეთი',l:'კახეთში',x:257,y:85,hat:'grape',b:'#6e1f2b',f:'კახეთი ღვინის სამშობლოა და ქვევრის ღვინის ტრადიცია 8000 წელს ითვლის.'},
+{id:'gu',n:'გურია',l:'გურიაში',x:90,y:81,hat:'#2e2218',b:'#3e6b48',f:'გურია სიმღერით, ხუმრობითა და მანდარინით არის განთქმული.'},
+{id:'aj',n:'აჭარა',l:'აჭარაში',x:82,y:94,hat:'#2f6dc6',b:'#e9e4d6',f:'აჭარაში მთა და ზღვა ერთმანეთს ხვდება.'},
+{id:'tb',n:'თბილისი',l:'თბილისში',x:216,y:92,hat:'#b9b9b9',b:'#7a1f2b',f:'თბილისი ჩვენი დედაქალაქია და 1500 წელზე მეტია არსებობს.'},
+{n:'იმერეთი',x:121,y:68},{n:'სამეგრელო',x:90,y:52},{n:'რაჭა',x:142,y:54},{n:'თუშეთი',x:252,y:58},{n:'ხევსურეთი',x:225,y:44},{n:'ქართლი',x:190,y:84},{n:'ჯავახეთი',x:148,y:104}];
+var Q={
+sv:[['რა ჰქვია სვანურ ხორცის ღვეზელს?','კუბდარი','ლობიანი','აჭარული ხაჭაპური','ხინკალი'],['სვანეთის მთავარი ქალაქი?','მესტია','ზუგდიდი','ახალციხე','ამბროლაური'],['ევროპის ერთ-ერთი ყველაზე მაღალმთიანი სოფელი?','უშგული','ბორჯომი','სიღნაღი','ბაკურიანი'],['რომელი ქუდი ახასიათებს სვანს?','სვანური ქუდი','ფაფახი','ბერეტი','ცილინდრი'],['სვანეთის ორპიკიანი მთა?','უშბა','მტაწმინდა','ბახმარო','ლომისი']],
+ka:[['რაში ყენებენ კახეთში ღვინოს ტრადიციულად?','ქვევრში','ტაფაში','ქვაბში','ჭიქაში'],['რომელ ქალაქს ეძახიან სიყვარულის ქალაქს?','სიღნაღი','თელავი','გორი','ბორჯომი'],['რომელია კახური თეთრი ყურძნის ჯიში?','რქაწითელი','საფერავი','ალექსანდრეული','ოჯალეში'],['რა ჰქვია ჭაჭისგან დამზადებულ ძლიერ სასმელს?','ჭაჭა','ლიმონათი','კვასი','ტარხუნა'],['რომელი ტკბილეულია ყურძნის წვენისგან?','ჩურჩხელა','ბაკლავა','ტირამისუ','შაურმა']],
+gu:[['რა არის გურიის ტრადიციული საჭმელი?','ჩურჩხელა','შაურმა','აჭარული ხაჭაპური','ხაჭაპური'],['გურიის ცნობილი კურორტი?','ბახმარო','ბაკურიანი','გუდაური','ბორჯომი'],['გურიის მთავარი ქალაქი?','ოზურგეთი','ბათუმი','ფოთი','ქუთაისი'],['რა ჰქვია გურულ მაღალ ხმას სიმღერაში?','კრიმანჭული','ჩაკრულო','მრავალჟამიერი','ფერხული'],['რომელი ხილი ხარობს გურიაში?','მანდარინი','ბანანი','მანგო','ანანასი']],
+aj:[['რომელი ხაჭაპური არის ნავის ფორმის?','აჭარული','იმერული','მეგრული','ოსური'],['რომელი ზღვა ირეცხება აჭარას?','შავი','წითელი','კასპიის','ხმელთაშუა'],['აჭარის დედაქალაქი?','ბათუმი','ფოთი','ქობულეთი','ხულო'],['რა არის ბათუმთან, მწვანე კონცხზე?','ბოტანიკური ბაღი','ვარძია','ბაგრატის ტაძარი','ჯვრის მონასტერი'],['რომელია აჭარული ცეკვა?','ხორუმი','ხანჯლური','სამაია','ქართული']],
+tb:[['თბილისის სახელი რას უკავშირდება?','თბილ წყაროებს','სიცივეს','ტბას','ტყეს'],['რომელი მდინარე მოედინება თბილისში?','მტკვარი','რიონი','ალაზანი','არაგვი'],['ვინ დგას სოლოლაკში ხმლითა და ჭიქით?','დედა ქართლი','რუსთაველი','გორგასალი','ბაგრატიონი'],['რომელ მთაზე ადიან ფუნიკულიორით?','მთაწმინდა','ყაზბეგი','უშბა','ბახმარო'],['რომელია ცივი კერძი ნიგვზით?','ბადრიჯანი','შაურმა','სუში','პიცა']]};
+var S={'სვანეთი':'🏰','კახეთი':'🍇','გურია':'🍊','აჭარა':'🌊','თბილისი':'🏛️','იმერეთი':'🧀','სამეგრელო':'🌶️','რაჭა':'🥓','თუშეთი':'🐑','ხევსურეთი':'⚔️','ქართლი':'🍞','ჯავახეთი':'🍎'};
+var $=function(i){return document.getElementById(i)},cur=R[0],ac=null,tm=null,done=null;
+function toast(t){var e=$('toast');e.textContent=t;e.style.opacity=1;setTimeout(function(){e.style.opacity=0},1400)}
+var VP=null,COL=['#2f6b4a','#6b4a2f','#4a2f6b','#2f5f6b','#6b2f4a','#5f6b2f','#2f4a6b','#6b5a2f','#4a6b2f','#6b2f2f','#2f6b5f','#5a2f6b'];
+function clipP(P,a,b,c){var o=[];for(var k=0;k<P.length;k++){var p=P[k],q=P[(k+1)%P.length],dp=a*p[0]+b*p[1]-c,dq=a*q[0]+b*q[1]-c;if(dp<=0)o.push(p);if(dp*dq<0){var t=dp/(dp-dq);o.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}}return o}
+function vor(){VP=R.map(function(r,i){var P=[[-20,-20],[420,-20],[420,200],[-20,200]];R.forEach(function(s,j){if(j!=i)P=clipP(P,2*(s.x-r.x),2*(s.y-r.y),s.x*s.x+s.y*s.y-r.x*r.x-r.y*r.y)});return P.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')})}
+function drawPins(){if(!VP)vor();var g='',h='';R.forEach(function(r,i){var on=!!r.id,s=on&&r===cur;g+='<polygon data-i="'+i+'" points="'+VP[i]+'" fill="'+(s?'#59c24a':on?COL[i%12]:'#3a463a')+'" stroke="#0b2414" stroke-width="1.6" stroke-linejoin="round" style="cursor:pointer"/>';h+='<g class="pin" data-i="'+i+'"><circle class="'+(s?'sel':'')+'" cx="'+r.x+'" cy="'+r.y+'" r="10" fill="'+(on?'#ffd21f':'#6f7f6a')+'" stroke="#000" stroke-width="2"/><text x="'+r.x+'" y="'+(r.y+1)+'" font-size="12" text-anchor="middle" dominant-baseline="central" style="pointer-events:none">'+r.e+'</text><text class="lab" x="'+r.x+'" y="'+(r.y+(r.ly||21))+'">'+r.n+'</text></g>'});$('regs').innerHTML=g;$('pins').innerHTML=h}
+document.querySelector('.map').addEventListener('click',function(e){var g=e.target.closest('[data-i]');if(!g)return;var r=R[g.dataset.i];if(!r.id){toast('ეს მხარე მალე დაემატება');return}cur=r;$('rn').textContent=r.n;drawPins()});
+function man(r){var hat=r.hat=='svan'?'<path d="M-23 -10 Q-22 -34 0 -46 Q22 -34 23 -10 Q0 -18 -23 -10Z" fill="#f0ede4" stroke="#888" stroke-width=".8"/>':r.hat=='grape'?'<circle cx="-10" cy="-26" r="6" fill="#6b3fa0"/><circle cx="0" cy="-29" r="6" fill="#6b3fa0"/><circle cx="10" cy="-26" r="6" fill="#6b3fa0"/><circle cx="-5" cy="-20" r="6" fill="#7e4db8"/><circle cx="5" cy="-20" r="6" fill="#7e4db8"/><path d="M0 -36 Q8 -44 14 -38 Q8 -32 0 -34Z" fill="#4c8b3a"/>':'<path d="M-24 -10 Q-24 -32 0 -32 Q24 -32 24 -10 Q0 -17 -24 -10Z" fill="'+r.hat+'"/>';
+return '<svg viewBox="-60 -50 120 136" width="150" aria-hidden="true"><path d="M-32 62 L-24 26 Q0 34 24 26 L32 62Z" fill="'+r.b+'" stroke="#000" stroke-width="1.2"/><path d="M-19 38v14M-13 38v14M10 38v14M16 38v14" stroke="#e8dfc8" stroke-width="3"/><rect x="-31" y="54" width="62" height="4" fill="#8b5a2b"/><circle r="24" fill="#f2c29b" stroke="#000" stroke-width="1.2"/><circle cx="-8" cy="-3" r="2" fill="#222"/><circle cx="8" cy="-3" r="2" fill="#222"/><path d="M-11 6Q-5 1 0 5Q5 1 11 6Q5 9 0 7Q-5 9 -11 6Z" fill="#222"/><path id="mo" d="M-6 12Q0 17 6 12" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"/>'+hat+'<g id="horn" style="transform-box:fill-box;transform-origin:left bottom;transition:transform .9s"><path d="M30 40Q46 36 50 16L41 18Q39 30 30 34Z" fill="#e3b94a" stroke="#000" stroke-width="1"/></g></svg>'}
+var AC=window.AudioContext||window.webkitAudioContext,ctx=null;
+function blip(){if(!AC)return;try{ctx=ctx||new AC();var o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=330+Math.random()*160;g.gain.value=.04;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.04)}catch(e){}}
+function say(t,cb){clearInterval(tm);var b=$('bub'),i=0;b.textContent='';done=function(){clearInterval(tm);b.textContent=t;done=null;cb&&cb()};tm=setInterval(function(){b.textContent=t.slice(0,++i);if(t[i-1]!=' ')blip();if(i>=t.length){clearInterval(tm);done=null;cb&&cb()}},38)}
+$('bub').addEventListener('click',function(){done&&done()});
+function show(a,fn){var o=$('opts');o.innerHTML='';a.forEach(function(x){var b=document.createElement('button');b.className=x.c||'btn';b.textContent=x.t;b.onclick=function(){x.f(b)};o.appendChild(b)})}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var POS=[[146,36,'🏰'],[296,96,'🍇'],[106,86,'🍊',-14],[122,108,'🌊'],[255,102,'🏛️'],[146,78,'🧀'],[104,62,'🌶️'],[167,62,'🥓'],[293,72,'🐑'],[262,62,'⚔️'],[229,94,'🍑'],[192,120,'🍎'],[50,32,'🌴']];
+R.push({n:'აფხაზეთი'});
+R.forEach(function(r,i){r.x=POS[i][0];r.y=POS[i][1];r.e=POS[i][2];r.ly=POS[i][3]});
+var EJ={'კუბდარი':'🥟','მესტია':'🏔️','უშგული':'🏘️','სვანური ქუდი':'🎩','უშბა':'⛰️','ქვევრში':'🏺','სიღნაღი':'💕','რქაწითელი':'🍇','ჭაჭა':'🥃','ჩურჩხელა':'🍬','ბახმარო':'🎿','ოზურგეთი':'🏙️','კრიმანჭული':'🎶','მანდარინი':'🍊','აჭარული':'🛶','შავი':'🌊','ბათუმი':'🌆','ბოტანიკური ბაღი':'🌴','ხორუმი':'💃','თბილ წყაროებს':'♨️','მტკვარი':'🏞️','დედა ქართლი':'🗽','მთაწმინდა':'🚡','ბადრიჯანი':'🍆'};
+var Q2={
+sv:{m:[['რისთვის არის ცნობილი სვანეთი არქიტექტურაში?','ბურჯ-კოშკებით','ცათამბჯენებით','ხიდებით','ამფითეატრებით','🏰'],['რომელი მდინარე იღებს სათავეს სვანეთის მყინვარებზე?','ენგური','მტკვარი','ალაზანი','არაგვი','🏞️']],h:[['სვანეთის კოშკები ძირითადად რომელ პერიოდს განეკუთვნება?','შუა საუკუნეებს','ახალ დროს','ბრინჯაოს ხანას','XXI საუკუნეს','⏳'],['რომელ ენათა ოჯახს ეკუთვნის სვანური ენა?','ქართველურს','ინდოევროპულს','თურქულს','სემიტურს','🗣️']]},
+ka:{m:[['რომელია კახეთის წითელი ღვინის ცნობილი ჯიში?','საფერავი','რქაწითელი','ცოლიკაური','ციცქა','🍷'],['ალავერდის ტაძარი რომელ მხარეშია?','კახეთში','იმერეთში','სვანეთში','აჭარაში','⛪']],h:[['კახეთის სამეფო რომელ საუკუნეში ჩამოყალიბდა?','XV','III','VII','XX','👑'],['ვინ გააერთიანა ქართლი და კახეთი 1762 წელს?','ერეკლე II','დავით აღმაშენებელი','ვახტანგ გორგასალი','თამარ მეფე','🗡️']]},
+tb:{m:[['ლეგენდის მიხედვით, ვინ დააარსა თბილისი?','ვახტანგ გორგასალმა','დავით აღმაშენებელმა','თამარ მეფემ','ერეკლე II-მ','🦌'],['ნარიყალა რა არის?','ციხე','ტაძარი','ხიდი','მუზეუმი','🏰']],h:[['საქართველოს დამოუკიდებლობა 1918 წელს რომელ თვეში გამოცხადდა?','მაისში','იანვარში','დეკემბერში','ოქტომბერში','🇬🇪'],['რომელი ბრძოლის შემდეგ აიღო თბილისი აღა-მაჰმად-ხანმა 1795 წელს?','კრწანისის','დიდგორის','ბასიანის','ასპინძის','⚔️']]},
+gu:{m:[['გურიის სამხრეთით რომელი მხარეა?','აჭარა','ქართლი','კახეთი','სვანეთი','🧭'],['ბახმაროს სიმაღლე დაახლოებით რამდენია?','2000 მეტრი','500 მეტრი','5000 მეტრი','100 მეტრი','⛰️']],h:[['რომელი საგვარეულო მართავდა გურიის სამთავროს?','გურიელები','დადიანები','შერვაშიძეები','აბაშიძეები','👑'],['გურიის სამთავრო 1829 წელს რომელ იმპერიას შეუერთდა?','რუსეთის','ოსმალეთის','ირანის','ბრიტანეთის','📜']]},
+aj:{m:[['ბათუმში რომელი მოძრავი ქანდაკებაა ცნობილი?','ალი და ნინო','დედა ქართლი','თამარ მეფე','ვახტანგ გორგასალი','🗿'],['გონიოს ციხე რომელი ხანის ძეგლია?','რომაულის','ახალი დროის','XXI საუკუნის','ბრინჯაოს ხანის','🏰']],h:[['რომელმა ხელშეკრულებამ დაუტოვა ბათუმი საქართველოს 1921 წელს?','ყარსის','ბრესტის','ვერსალის','გიულისტანის','📜'],['1878 წლამდე ბათუმი რომელ იმპერიას ეკუთვნოდა?','ოსმალეთის','რომის','ირანის','ავსტრიის','🕌']]}};
+var ORDER=['sv','ka','tb','gu','aj'],S=null;
+var SC={
+home:['linear-gradient(#f6a04d,#7a4a78 70%,#2a2240)','<path d="M0 520 L90 400 L140 450 L230 330 L300 430 L360 380 L400 440 V800 H0Z" fill="#4a3866"/><path d="M230 330 L205 365 L222 360 L238 372 L252 360Z" fill="#fff" opacity=".85"/><path d="M0 600 L80 520 L170 580 L260 490 L340 570 L400 530 V800 H0Z" fill="#2f2548"/>'],
+sv:['linear-gradient(#ffd9a0,#f2efe4 60%,#cfe3c8)','<path d="M20 560 L120 300 L160 380 L215 250 L330 560Z" fill="#7d8798"/><path d="M120 300 L100 345 L125 335 L145 350 L160 380 L140 330Z M215 250 L185 330 L205 320 L225 345 L250 320 L270 345Z" fill="#fff"/><path d="M0 620 Q200 540 400 620 V800 H0Z" fill="#5f9a4d"/><g fill="#8a857a"><rect x="50" y="590" width="34" height="120"/><rect x="170" y="570" width="38" height="140"/><rect x="290" y="600" width="34" height="110"/></g><g fill="#5d584f"><path d="M46 590 L67 550 L88 590Z"/><path d="M166 570 L189 525 L212 570Z"/><path d="M286 600 L307 560 L328 600Z"/></g><g fill="#2b2a26"><rect x="62" y="610" width="8" height="14"/><rect x="184" y="595" width="9" height="16"/><rect x="302" y="620" width="8" height="14"/></g><path d="M0 700 Q200 660 400 700 V800 H0Z" fill="#3f7a3a"/>'],
+ka:['linear-gradient(#ffcf8a,#f2916a 55%,#7a4a5c)','<path d="M0 520 Q120 440 250 500 T400 470 V800 H0Z" fill="#8a9a4a"/><rect x="300" y="480" width="40" height="50" fill="#e8d8b8"/><path d="M296 480 L320 450 L344 480Z" fill="#a85a3a"/><rect x="314" y="436" width="12" height="16" fill="#e8d8b8"/><path d="M0 600 Q150 520 300 590 T400 560 V800 H0Z" fill="#5f8a3a"/><path d="M20 800 L140 610 M80 800 L170 610 M140 800 L200 620 M220 800 L230 620 M300 800 L260 620 M360 800 L290 610" stroke="#3d5f25" stroke-width="6" fill="none"/><g fill="#6b3fa0"><circle cx="150" cy="650" r="7"/><circle cx="165" cy="662" r="7"/><circle cx="240" cy="660" r="7"/><circle cx="255" cy="672" r="7"/></g>'],
+tb:['linear-gradient(#3a2e6e,#d9776a 60%,#f5b36a)','<path d="M0 560 L60 470 L180 430 L290 480 L400 540 V680 H0Z" fill="#4a3a38"/><rect x="110" y="415" width="90" height="26" fill="#b59a78"/><rect x="150" y="380" width="26" height="40" fill="#c4a984"/><path d="M146 380 L163 360 L180 380Z" fill="#8a5a3a"/><path d="M255 440 L260 400 L265 440Z" fill="#cfd3d6"/><circle cx="260" cy="396" r="5" fill="#cfd3d6"/><rect x="20" y="580" width="40" height="70" fill="#d8a35a"/><rect x="70" y="595" width="36" height="55" fill="#b8684a"/><rect x="300" y="590" width="44" height="60" fill="#7a9a6a"/><rect x="350" y="575" width="40" height="75" fill="#c98a5a"/><path d="M0 660 Q200 620 400 670 V800 H0Z" fill="#3b5d7a"/><path d="M100 668 Q200 610 300 672" stroke="#d9e4ea" stroke-width="5" fill="none"/>'],
+gu:['linear-gradient(#bfe0b5,#f1f6d2 55%,#cfe0a8)','<path d="M0 520 Q100 450 220 500 T400 480 V800 H0Z" fill="#8fb487"/><path d="M40 640 L70 540 L100 640Z M90 660 L125 550 L160 660Z M250 650 L285 540 L320 650Z M310 640 L345 530 L380 640Z" fill="#2f5f3a"/><rect x="170" y="620" width="50" height="35" fill="#8a5a3a"/><path d="M165 620 L195 595 L225 620Z" fill="#5d3b24"/><path d="M0 680 Q200 640 400 680 V800 H0Z" fill="#4c8a3f"/>'],
+aj:['linear-gradient(#ff9e6d,#ffd9a8 55%,#ffe9c9)','<circle cx="300" cy="500" r="40" fill="#ffd36a"/><rect y="560" width="400" height="240" fill="#2a8fa0"/><path d="M120 570 L128 300 L140 300 L148 570Z" fill="#e8eef2"/><path d="M122 400 L146 380 M122 450 L146 430 M122 500 L146 480" stroke="#9aa9b4" stroke-width="3"/><circle cx="134" cy="292" r="12" fill="#e8eef2"/><path d="M0 700 Q200 670 400 710 V800 H0Z" fill="#e8c98a"/><path d="M330 710 Q335 620 340 560" stroke="#5d4a2a" stroke-width="6" fill="none"/><path d="M340 560 Q300 545 285 575 M340 560 Q375 540 390 575 M340 560 Q335 520 320 515" stroke="#2f6a3a" stroke-width="6" fill="none"/>']};
+function setBg(k){var s=SC[k]||SC.home;$('bg').innerHTML='<div style="background:'+s[0]+'"></div><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice">'+s[1]+'</svg><div style="background:rgba(0,0,0,.2)"></div>'}
+var MU={sv:{r:146.8,sc:[0,2,3,5,7,8,10],p:[0,2,1,0,2,4,3,1],d:620},ka:{r:174.6,sc:[0,2,4,5,7,9,10],p:[0,2,4,2,5,4,2,0],d:400},tb:{r:164.8,sc:[0,2,3,5,7,8,11],p:[4,3,2,1,2,3,4,0],d:470},gu:{r:196,sc:[0,2,4,5,7,9,11],p:[0,4,2,5,4,2,6,0],d:340},aj:{r:185,sc:[0,1,4,5,7,8,11],p:[0,1,2,1,0,3,2,1],d:310}},mt=null,dr=null,muted=false;
+function tone(f,v,s){var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+s);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+s+.05)}
+function stopM(){clearInterval(mt);mt=null;if(dr){try{dr.stop()}catch(e){}dr=null}}
+function music(id){stopM();var m=MU[id];if(!m||muted||!AC)return;try{ctx=ctx||new AC();dr=ctx.createOscillator();var g=ctx.createGain();dr.frequency.value=m.r/2;g.gain.value=.03;dr.connect(g);g.connect(ctx.destination);dr.start();var i=0;mt=setInterval(function(){var n=m.p[i++%8],n2=(n+2)%7,d=m.d/1000*1.6;tone(m.r*2*Math.pow(2,m.sc[n]/12),.05,d);tone(m.r*2*Math.pow(2,m.sc[n2]/12),.03,d)},m.d)}catch(e){}}
+var KEY='qq_save_v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({id:cur.id,S:S}))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function clearSave(){try{localStorage.removeItem(KEY)}catch(e){}}
+function fs(){try{var d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(function(){});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}}
+function refreshRs(){var s=load(),b=$('rs'),g=$('go');if(s&&s.S){var r=R.filter(function(x){return x.id==s.id})[0];b.style.display='block';b.textContent='გაგრძელება · '+r.n+' '+s.S.i+'/30';g.textContent='ახალი თამაში'}else{b.style.display='none';g.textContent='თამაშის დაწყება'}}
+function resume(){var s=load();if(!s)return;fs();blip();cur=R.filter(function(r){return r.id==s.id})[0];S=s.S;$('home').style.display='none';$('play').style.display='grid';$('manbox').innerHTML=man(cur);$('pic').innerHTML='';$('opts').innerHTML='';setBg(cur.id);music(cur.id);hud();
+say('ისევ მობრძანდი! გავაგრძელოთ იქიდან, სადაც გავჩერდით. უკვე '+S.i+' კითხვას უპასუხე.',function(){show([{t:'გაგრძელება',f:round}])})}
+function lv(){var i=Math.min(S.i,S.qs.length-1);return i<S.ne?'მარტივი':i<S.ne+S.nm?'საშუალო':'რთული'}
+function hud(){$('hr').textContent=cur.e+' '+cur.n+' · '+lv();$('hs').textContent=S.i+'/30 ★'+S.ok}
+function toMap(){stopM();refreshRs();setBg("home");$('play').style.display='none';$('home').style.display='grid';drawPins()}
+function enter(){setBg(cur.id);music(cur.id);var q=Q[cur.id],t=Q2[cur.id];S={qs:shuf(q).map(function(x){return x.concat(EJ[x[1]]||cur.e)}).concat(shuf(t.m),shuf(t.h)),i:0,ok:0,ne:q.length,nm:t.m.length};
+$('home').style.display='none';$('play').style.display='grid';$('manbox').innerHTML=man(cur);$('pic').innerHTML='';$('opts').innerHTML='';hud();save();
+say('კეთილი იყოს შენი მობრძანება '+cur.l+', ჩემო სტუმარო! სტუმარი ღვთისაა და სუფრა შენთვის გაიშლება.',function(){
+setTimeout(function(){var h=$('horn');h.style.transform='translate(-36px,-6px) rotate(-70deg)';
+setTimeout(function(){h.style.transform='';say('გაუმარჯოს შენს ჩამოსვლას! '+cur.f,function(){show([{t:'დავიწყოთ',f:round}])})},1100)},500)})}
+function round(){var k=0;
+function ask(){if(k>=5||S.i>=S.qs.length)return fin();var q=S.qs[S.i];hud();$('pic').innerHTML='';$('opts').innerHTML='';
+say(q[0],function(){show(shuf(q.slice(1,5)).map(function(a){return{t:a,c:'opt',f:function(b){pick(a,b,q)}}}))})}
+function pick(a,b,q){var ok=a==q[1];[].forEach.call($('opts').children,function(x){x.disabled=true;if(x.textContent==q[1])x.classList.add('ok')});if(!ok)b.classList.add('bad');else S.ok++;S.i++;k++;hud();save();
+$('pic').innerHTML='<div class="pic"><div class="'+(ok?'ok':'bad')+'"><span>'+q[5]+'</span><b class="mk">'+(ok?'✓':'✗')+'</b></div></div>';
+var L=ok?['სწორია! გაუმარჯოს შენს გონებას!','ყოჩაღ! ნამდვილი ქართველი ყოფილხარ!','ზუსტად ასეა!']:['არა, ცოტა დაგაკლდა. სწორი პასუხია: '+q[1]+'.','ეჰ, ეს არ იყო. სწორია: '+q[1]+'.','მცდარია, მაგრამ არა უშავს. იყო: '+q[1]+'.'];
+say(L[Math.floor(Math.random()*3)],function(){var n=document.createElement('button');n.className='btn nxt';n.textContent='შემდეგი ▶';n.onclick=function(){n.remove();ask()};$('play').appendChild(n)})}
+ask()}
+function fin(){$('pic').innerHTML='';var lim=Math.min(25,S.qs.length);
+if(S.i>=lim){var n=R.filter(function(r){return r.id==ORDER[ORDER.indexOf(cur.id)+1]})[0];
+if(!n){clearSave();say('ყველა მხარე გაიარე! ამ მხარეში '+S.ok+' სწორი პასუხი გაგეცი. გაუმარჯოს შენს გონებას!',function(){show([{t:'რუკა',f:toMap}])});return}
+say(cur.n+' დაასრულე: '+S.ok+' სწორი პასუხი. გადავდივართ შემდეგ მხარეში: '+n.n+'.',function(){show([{t:'გაგრძელება',f:function(){cur=n;enter()}}])});return}
+say('ამ რაუნდში ★ '+S.ok+' სწორი გაქვს. გავაგრძელოთ?',function(){show([{t:'გაგრძელება',f:round},{t:'რუკა',f:toMap}])})}
+$('go').onclick=function(){fs();blip();enter()};$('rs').onclick=resume;$('fs').onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else fs()};$('mu').onclick=function(){muted=!muted;this.textContent=muted?'🔇':'🔊';if(muted)stopM();else if($('play').style.display=='grid')music(cur.id)};
+$('home').style.cssText='display:grid;flex:1';drawPins();setBg('home');refreshRs();
+</script></body></html>
